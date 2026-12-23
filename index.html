@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chacra Pádel demo</title>
+<meta name="claude:search" content="Landing de muestra para un club de pádel ficticio con estética de cartel de torneo: letras anchas gigantes, azul de cancha y amarillo de pelota, y una cancha dibujada en perspectiva con paredes de vidrio donde la pelota hace un peloteo. Se elige día, duración, horario y cancha, y el turno se arma como una entrada con talón y código que se confirma contra la plataforma de reservas. Plantilla de sitio web para clubes de pádel, tenis o complejos deportivos con turnos online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--blue:#1747d6;--blued:#0f34a8;--ball:#e6f43a;--ink:light-dark(#0a1640,#e9eeff);
+--bg:light-dark(#ffffff,#071030);--alt:light-dark(#eef2ff,#0c1a4a);--soft:light-dark(#4b5a8c,#a8b6e6);--rule:light-dark(#d4dcf5,#22336e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;font-stretch:100%;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:Archivo,Impact,sans-serif;font-stretch:125%;font-weight:900;line-height:.92;letter-spacing:-.02em;text-transform:none}
+h2{font-size:clamp(38px,6vw,84px)}
+h3{font-size:24px;font-weight:800}
+p{margin:0}
+a{color:inherit}
+svg{display:block;max-width:100%}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--ball);outline-offset:3px}
+.band{padding:clamp(48px,7vw,110px) max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--ball);color:#0a1640;font-weight:800;font-stretch:112%;text-decoration:none;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.sample{font-size:13px;opacity:.75}
+
+nav{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff;padding:0 max(5vw,16px)}
+nav .in{display:flex;align-items:center;gap:22px;min-height:62px;max-width:1240px;margin-inline:auto}
+.logo{font:900 22px Archivo,sans-serif;font-stretch:125%;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:10px}
+nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{text-decoration:none;opacity:.85}nav ul a:hover{opacity:1}
+@media(max-width:780px){nav ul{display:none}nav .btn{margin-left:auto;min-height:44px;padding:0 18px;white-space:nowrap}}
+@media(max-width:420px){.logo{font-size:18px;gap:8px}nav .in{gap:12px}nav .btn{padding:0 14px}}
+@media(max-width:560px){.msg{inset:10% 2% 8%}.msg > div{padding:14px 16px;gap:10px}.msg p{font-size:14px}.msg p b{font-size:22px}.msg .btn{min-height:44px;padding:0 16px;font-size:15px;white-space:nowrap}.hud{font-size:13px}}
+
+/* poster hero */
+.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden;padding-top:clamp(28px,4vw,56px);padding-bottom:0}
+.hero::before{content:"";position:absolute;inset:auto -10% -30% 40%;height:90%;background:var(--blued);transform:skewY(-12deg);transform-origin:0 100%}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:end}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(64px,11.5vw,168px);line-height:.84;letter-spacing:-.04em}
+.big .o{color:transparent;-webkit-text-stroke:2.5px #fff}
+.big .y{color:var(--ball)}
+.strip{display:flex;flex-wrap:wrap;gap:8px 0;margin:clamp(20px,3vw,32px) 0;border-block:2px solid #fff;font-weight:700;font-stretch:112%}
+.strip span{padding:10px 18px 10px 0;margin-right:18px;border-right:2px solid rgb(255 255 255 / .4)}
+.strip span:last-child{border:0}
+.hero .lead{max-width:38ch;color:#dfe7ff;font-size:clamp(17px,1.5vw,20px)}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 clamp(28px,4vw,56px)}
+.court{position:relative;-webkit-tap-highlight-color:transparent;user-select:none}
+.court svg{width:100%;height:auto}
+.court.on svg{touch-action:none;cursor:none}
+.hud{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;gap:4px;background:#0a1640;border-radius:999px;padding:4px;font-weight:700;font-size:14px;white-space:nowrap}
+.hud span{padding:6px 14px;border-radius:999px}
+.hud span:first-child{background:var(--ball);color:#0a1640}
+.hud b{font:900 18px Archivo,sans-serif;font-stretch:125%;margin-left:4px}
+.msg{position:absolute;inset:14% 6% 20%;display:grid;place-items:center;text-align:center}
+.msg > div{background:rgb(10 22 64 / .88);border-radius:22px;padding:20px 22px;max-width:340px;display:grid;gap:14px;justify-items:center;animation:pop .3s ease-out}
+.msg p{font-size:16px;color:#e9eeff}
+.msg p b{display:block;font:900 30px/1 Archivo,sans-serif;font-stretch:125%;color:var(--ball);margin-bottom:8px}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.flash{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:900 clamp(26px,4vw,44px)/1 Archivo,sans-serif;font-stretch:125%;color:var(--ball);text-shadow:0 4px 20px rgb(10 22 64 / .6);pointer-events:none;white-space:nowrap;animation:fl 1s ease-out forwards}
+@keyframes fl{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
+
+/* courts */
+.courts .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0;margin-top:clamp(24px,4vw,48px);border-top:3px solid var(--ink)}
+.courts .grid div{padding:22px 22px 26px 0;border-bottom:1px solid var(--rule)}
+.courts .num{font:900 clamp(80px,9vw,130px)/.8 Archivo,sans-serif;font-stretch:125%;color:var(--blue);letter-spacing:-.05em}
+.courts .grid div:nth-child(-n+2) .num{color:transparent;-webkit-text-stroke:3px var(--blue)}
+.courts h3{margin:14px 0 6px}
+.courts p{color:var(--soft)}
+
+/* booking as a ticket */
+.book{background:var(--alt)}
+.book .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,4vw,64px);align-items:start}
+@media(max-width:940px){.book .wrap{grid-template-columns:minmax(0,1fr)}}
+.step{font-weight:700;color:var(--soft);margin:28px 0 12px;font-size:15px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.days button{flex:none;scroll-snap-align:start;min-width:66px;min-height:64px;border-radius:14px;border:2px solid var(--rule);background:var(--bg);color:inherit;cursor:pointer;line-height:1.05}
+.days button small{display:block;font-size:13px;color:var(--soft)}
+.days button b{font:900 26px Archivo,sans-serif;font-stretch:125%}
+.days button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.days button[aria-pressed=true] small{color:#cdd9ff}
+.seg{display:inline-flex;background:var(--bg);border:2px solid var(--rule);border-radius:999px;padding:4px;gap:4px}
+.seg button{min-height:42px;padding:0 18px;border-radius:999px;border:0;background:transparent;color:inherit;cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.slots button{min-height:60px;border-radius:12px;border:2px solid var(--rule);background:var(--bg);color:inherit;cursor:pointer;text-align:left;padding:6px 12px;line-height:1.15}
+.slots button b{display:block;font:900 22px Archivo,sans-serif;font-stretch:112%}
+.slots button span{font-size:13px;color:var(--soft)}
+.slots button[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:#0a1640}
+.slots button[aria-pressed=true] span{color:#3b4a1a}
+.slots p{grid-column:1/-1;color:var(--soft)}
+.cs{display:flex;gap:8px;flex-wrap:wrap}
+.cs button{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--rule);background:var(--bg);color:inherit;cursor:pointer;text-align:left;line-height:1.15}
+.cs button small{display:block;font-size:13px;color:var(--soft)}
+.cs button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.cs button:disabled{opacity:.35;cursor:not-allowed}
+
+.ticket{position:sticky;top:84px;display:grid;grid-template-columns:minmax(0,1fr) 92px;filter:drop-shadow(0 24px 30px rgb(10 22 64 / .25))}
+@media(max-width:940px){.ticket{position:static}}
+.tk-main{background:var(--blue);color:#fff;border-radius:22px 0 0 22px;padding:clamp(20px,2.4vw,28px);position:relative;
+  -webkit-mask:radial-gradient(circle at 100% 0,transparent 14px,#000 15px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 14px,#000 15px) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle at 100% 0,transparent 14px,#000 15px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 14px,#000 15px) bottom/100% 51% no-repeat}
+.tk-stub{background:var(--ball);color:#0a1640;border-radius:0 22px 22px 0;border-left:3px dashed rgb(10 22 64 / .35);display:grid;place-items:center;padding:14px 8px;
+  -webkit-mask:radial-gradient(circle at 0 0,transparent 14px,#000 15px) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 14px,#000 15px) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle at 0 0,transparent 14px,#000 15px) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 14px,#000 15px) bottom/100% 51% no-repeat}
+.tk-stub b{writing-mode:vertical-rl;transform:rotate(180deg);font:900 22px Archivo,sans-serif;font-stretch:125%;letter-spacing:.02em;white-space:nowrap}
+.tk-main .kicker{font-size:14px;color:#cdd9ff}
+.tk-main h3{font-size:clamp(30px,3vw,40px);font-weight:900;font-stretch:125%;margin:4px 0 14px;line-height:.95}
+.tk-main dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-block:1.5px solid rgb(255 255 255 / .35);padding:14px 0}
+.tk-main dt{font-size:13px;color:#cdd9ff}
+.tk-main dd{margin:0;font:800 20px Archivo,sans-serif;font-stretch:112%}
+.tk-main .price{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0}
+.tk-main .price b{font:900 36px Archivo,sans-serif;font-stretch:125%;color:var(--ball)}
+.tk-main form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.tk-main label{display:grid;gap:4px;font-size:13px;color:#cdd9ff}
+.tk-main input{min-height:46px;border-radius:10px;border:0;padding:0 12px;font-size:16px;background:#fff;color:#0a1640}
+.tk-main form .btn{grid-column:1/-1;margin-top:4px}
+@media(max-width:480px){.tk-main form{grid-template-columns:minmax(0,1fr)}.ticket{grid-template-columns:minmax(0,1fr) 64px}.tk-stub b{font-size:17px}}
+.code{display:flex;gap:2px;height:44px;margin-top:12px}
+.code i{background:#fff;flex:1;border-radius:1px}
+.stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:scale(1.25) rotate(-3deg);opacity:0}}
+
+/* prices */
+.prices .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(16px,2vw,24px);margin-top:clamp(24px,4vw,48px)}
+.price{border:3px solid var(--ink);border-radius:22px;padding:24px;display:grid;gap:8px;align-content:start}
+.price.hot{background:var(--ball);border-color:var(--ball);color:#0a1640}
+.price .v{font:900 clamp(40px,4.6vw,60px)/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.04em}
+.price small{color:var(--soft);font-size:15px}
+.price.hot small{color:#3b4a1a}
+
+/* americano */
+.amer{background:var(--ink);color:var(--bg)}
+.amer .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:36px;align-items:center}
+@media(max-width:860px){.amer .wrap{grid-template-columns:minmax(0,1fr)}}
+.amer .date{font:900 clamp(90px,13vw,190px)/.8 Archivo,sans-serif;font-stretch:125%;color:var(--ball);letter-spacing:-.05em}
+.amer p{opacity:.85;margin:16px 0 22px;max-width:44ch}
+.amer ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.amer li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid color-mix(in srgb,var(--bg) 25%,transparent);padding-bottom:10px}
+.amer li b{font-stretch:112%}
+
+.visit .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px;align-items:end}
+.visit dl{margin:20px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px}
+.visit dt{color:var(--soft)}.visit dd{margin:0;font-weight:700}
+footer{background:var(--blue);color:#dfe7ff;font-size:14px;padding:22px max(5vw,16px)}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;z-index:30;transition:transform .3s;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="in">
+    <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#e6f43a"/><path d="M4 7c5 3 5 9 0 12M22 7c-5 3-5 9 0 12" fill="none" stroke="#fff" stroke-width="2"/></svg>CHACRA PÁDEL</a>
+    <ul>
+      <li><a href="#canchas">Canchas</a></li>
+      <li><a href="#turno">Turnos</a></li>
+      <li><a href="#precios">Precios</a></li>
+      <li><a href="#americano">Americano</a></li>
+    </ul>
+    <a class="btn" href="#turno">Sacar turno</a>
+  </div>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div>
+      <h1 class="big"><span class="o">CHACRA</span><br>PÁDEL<br><span class="y">ROCA</span></h1>
+      <div class="strip"><span>4 canchas</span><span>2 techadas</span><span>8 a 24 h</span></div>
+      <p class="lead">Canchas de vidrio entre álamos, a cinco minutos del centro. Elegí el horario y sacá tu turno como si fuera una entrada.</p>
+      <div class="acts"><a class="btn" href="#turno">Sacar turno</a><a class="btn ghost" href="#precios">Precios</a></div>
+    </div>
+    <div class="court" id="court">
+      <div class="hud" aria-live="polite"><span>Vos <b id="sMe">0</b></span><span>Máquina <b id="sCpu">0</b></span></div>
+      <div class="msg" id="msg"><div><p id="msgT">Mové tu jugador y devolvé la pelota. Si le pegás con el borde de la paleta, la cruzás. Gana el primero que llega a 5.</p><button class="btn" type="button" id="play">Jugar contra la máquina</button></div></div>
+      <svg viewBox="0 0 600 520" aria-hidden="true">
+        <defs>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbe8ff" stop-opacity=".38"/><stop offset=".5" stop-color="#dbe8ff" stop-opacity=".12"/><stop offset="1" stop-color="#dbe8ff" stop-opacity=".3"/></linearGradient>
+          <linearGradient id="turf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6cf0"/><stop offset="1" stop-color="#1e55d8"/></linearGradient>
+          <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="#fff" stroke-opacity=".5" stroke-width=".8"/></pattern>
+        </defs>
+        <ellipse cx="300" cy="490" rx="300" ry="26" fill="#0a1640" opacity=".35"/>
+        <!-- back wall -->
+        <polygon points="190,110 410,110 410,36 190,36" fill="url(#glass)" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+        <!-- side walls -->
+        <polygon points="190,110 40,470 40,330 190,36" fill="url(#glass)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+        <polygon points="410,110 560,470 560,330 410,36" fill="url(#glass)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+        <!-- floor -->
+        <polygon points="190,110 410,110 560,470 40,470" fill="url(#turf)"/>
+        <g stroke="#fff" stroke-width="3" fill="none" stroke-opacity=".95">
+          <polygon points="190,110 410,110 560,470 40,470"/>
+          <line x1="165" y1="170" x2="435" y2="170"/>
+          <line x1="87" y1="360" x2="513" y2="360"/>
+          <line x1="300" y1="170" x2="300" y2="360"/>
+        </g>
+        <!-- net -->
+        <polygon points="131,250 469,250 469,226 131,226" fill="url(#mesh)"/>
+        <line x1="131" y1="226" x2="469" y2="226" stroke="#fff" stroke-width="4"/>
+        <line x1="131" y1="250" x2="131" y2="222" stroke="#0a1640" stroke-width="5"/><line x1="469" y1="250" x2="469" y2="222" stroke="#0a1640" stroke-width="5"/>
+        <!-- posts -->
+        <g stroke="#0a1640" stroke-width="5"><line x1="190" y1="110" x2="190" y2="36"/><line x1="410" y1="110" x2="410" y2="36"/><line x1="40" y1="470" x2="40" y2="330"/><line x1="560" y1="470" x2="560" y2="330"/></g>
+        <!-- glass glare -->
+        <path d="M70 420L170 160" stroke="#fff" stroke-opacity=".35" stroke-width="10"/><path d="M95 430L185 200" stroke="#fff" stroke-opacity=".2" stroke-width="4"/>
+        <!-- players -->
+        <g id="pFar"><ellipse cx="0" cy="0" rx="10" ry="4" fill="#0a1640" opacity=".4"/><rect x="-6" y="-34" width="12" height="30" rx="5" fill="#ff6b3d"/><circle cy="-40" r="7" fill="#f3c9a5"/></g>
+        <g id="pNear"><ellipse cx="0" cy="0" rx="18" ry="6" fill="#0a1640" opacity=".4"/><rect x="-11" y="-62" width="22" height="56" rx="9" fill="#fff"/><circle cy="-72" r="12" fill="#c98f66"/><ellipse cx="22" cy="-50" rx="9" ry="12" fill="#0a1640"/></g>
+        <!-- ball -->
+        <ellipse id="bShadow" cx="330" cy="430" rx="8" ry="3" fill="#0a1640" opacity=".45"/>
+        <circle id="bBall" cx="330" cy="390" r="9" fill="#e6f43a" stroke="#9aa81a" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section class="courts band" id="canchas">
+  <div class="wrap">
+    <h2>Cuatro canchas de vidrio</h2>
+    <div class="grid" id="courtList"></div>
+  </div>
+</section>
+
+<section class="book band" id="turno">
+  <div class="wrap">
+    <div>
+      <h2>Sacá tu turno</h2>
+      <p class="step">Día</p>
+      <div class="days" id="days" role="group" aria-label="Día"></div>
+      <p class="step">Duración</p>
+      <div class="seg" id="dur" role="group" aria-label="Duración"><button type="button" data-d="60" aria-pressed="false">60 min</button><button type="button" data-d="90" aria-pressed="true">90 min</button></div>
+      <p class="step">Horario</p>
+      <div class="slots" id="slots" role="group" aria-label="Horario"></div>
+      <p class="step">Cancha</p>
+      <div class="cs" id="cs" role="group" aria-label="Cancha"></div>
+      <p class="sample" id="src" style="margin-top:14px"></p>
+    </div>
+    <div class="ticket" id="ticket" aria-label="Tu entrada">
+      <div class="tk-main" id="tkMain"></div>
+      <div class="tk-stub"><b id="tkStub">CHACRA PÁDEL</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="prices band" id="precios">
+  <div class="wrap">
+    <h2>Precios por cancha, no por persona</h2>
+    <div class="grid">
+      <div class="price"><small>Turno 90 minutos</small><span class="v">$28.000</span><small>Antes de las 18 h y fines de semana</small></div>
+      <div class="price hot"><small>Turno 90 minutos, hora pico</small><span class="v">$35.000</span><small>Lunes a viernes de 18 a 23 h</small></div>
+      <div class="price"><small>Turno 60 minutos</small><span class="v">$21.000</span><small>Para pelotear o entrenar</small></div>
+      <div class="price"><small>Clase grupal</small><span class="v">$9.000</span><small>Por persona, hasta 4, paletas incluidas</small></div>
+    </div>
+    <p class="sample" style="margin-top:14px">Seña online al reservar, el resto en el club. Precios de muestra.</p>
+  </div>
+</section>
+
+<section class="amer band" id="americano">
+  <div class="wrap">
+    <div>
+      <div class="date" id="amerDate">VIE</div>
+      <h2 style="margin-top:14px">Americano del último viernes</h2>
+      <p>Un torneo corto y social: vas rotando de pareja, se juegan games y gana quien más suma. Por categorías, con buffet abierto.</p>
+      <a class="btn" href="#turno">Anotarme</a>
+    </div>
+    <ul>
+      <li><span>Inscripción</span><b>$12.000 por persona</b></li>
+      <li><span>Categorías</span><b>7ma a 4ta, y mixto</b></li>
+      <li><span>Horario</span><b>De 19 a 24 h</b></li>
+      <li><span>Incluye</span><b>Pelotas nuevas y tercer tiempo</b></li>
+    </ul>
+  </div>
+</section>
+
+<section class="visit band" id="llegar">
+  <div class="wrap">
+    <div>
+      <h2>Cómo llegar</h2>
+      <dl>
+        <dt>Dirección</dt><dd>Camino de chacras, General Roca, Río Negro</dd>
+        <dt>Horario</dt><dd>Todos los días de 8 a 24 h</dd>
+        <dt>WhatsApp</dt><dd>298 455 5555</dd>
+        <dt>Instagram</dt><dd>@chacrapadel</dd>
+      </dl>
+      <p class="sample" style="margin-top:12px">Dirección y contacto de muestra.</p>
+    </div>
+    <div>
+      <h3 style="font-size:clamp(26px,3vw,38px);font-stretch:125%;font-weight:900">Las techadas se llenan primero cuando hay viento</h3>
+      <p style="color:var(--soft);margin:12px 0 20px">Reservá con tiempo y elegí la 1 o la 2.</p>
+      <a class="btn blue" href="#turno">Sacar turno</a>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>Chacra Pádel · General Roca</span><span>Turnos conectados a la plataforma de reservas</span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ================= CONFIG DEL LOCAL ================= */
+const CLUB = {
+  slug: 'chacra-padel',
+  nombre: 'Chacra Pádel',
+  // URL de la API pública de la plataforma. Vacío = modo demo con turnos simulados.
+  api: '',
+  abre: 8, cierra: 24,
+  senaPorcentaje: 30,
+  servicios: { 60: 't60', 90: 't90' },
+  recursos: [
+    { id: 'c1', nombre: 'Cancha 1', detalle: 'Techada, panorámica' },
+    { id: 'c2', nombre: 'Cancha 2', detalle: 'Techada' },
+    { id: 'c3', nombre: 'Cancha 3', detalle: 'Al aire libre' },
+    { id: 'c4', nombre: 'Cancha 4', detalle: 'Al aire libre' }
+  ]
+};
+const COURT_INFO = [
+  'Vidrio panorámico, techo alto y luz LED. La favorita para los días de viento.',
+  'Techada, ideal para lluvia y para las noches frías de invierno.',
+  'Al aire libre, rodeada de álamos. Atardeceres de chacra.',
+  'Al aire libre, con gradas para mirar torneos y clases.'
+];
+
+/* ================= CONECTOR CON LA PLATAFORMA ================= */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const rnd = s => { const x = Math.sin(s) * 10000; return x - Math.floor(x); };
+const demo = {
+  disponibilidad(fecha, servicio) {
+    const dur = servicio === 't60' ? 60 : 90, [, mo, d] = fecha.split('-').map(Number), now = new Date(), today = ymd(now) === fecha;
+    const wd = new Date(fecha + 'T12:00').getDay(), turnos = [];
+    for (let t = CLUB.abre * 60; t + dur <= CLUB.cierra * 60; t += dur) {
+      if (today && t <= now.getHours() * 60 + now.getMinutes()) continue;
+      const h = t / 60, peak = wd > 0 && wd < 6 && h >= 18 && h < 23;
+      const p = peak ? .65 : .35;
+      const recursos = CLUB.recursos.filter((r, i) => rnd(d * 97 + mo * 7 + t * 13 + i * 7) > p).map(r => ({ id: r.id, precio: dur === 60 ? 21000 : peak ? 35000 : 28000 }));
+      if (recursos.length) turnos.push({ inicio: `${fecha}T${pad(h | 0)}:${pad(t % 60)}:00-03:00`, recursos });
+    }
+    return new Promise(r => setTimeout(() => r({ fecha, minutos: dur, turnos }), 220));
+  },
+  reservar(b, precio) { return new Promise(r => setTimeout(() => r({ id: 'CP' + Math.floor(1000 + Math.random() * 9000), estado: 'pendiente_sena', total: precio, sena: Math.round(precio * CLUB.senaPorcentaje / 100), pagoUrl: null }), 650)); }
+};
+const api = {
+  async negocio() { if (!CLUB.api) return null; const r = await fetch(`${CLUB.api}/negocios/${CLUB.slug}`); if (!r.ok) throw new Error(r.status); return r.json(); },
+  async disponibilidad(fecha, servicio) {
+    if (!CLUB.api) return demo.disponibilidad(fecha, servicio);
+    const r = await fetch(`${CLUB.api}/negocios/${CLUB.slug}/disponibilidad?${new URLSearchParams({ fecha, servicios: servicio })}`); if (!r.ok) throw new Error(r.status); return r.json();
+  },
+  async reservar(body, precio) {
+    if (!CLUB.api) return demo.reservar(body, precio);
+    const r = await fetch(`${CLUB.api}/negocios/${CLUB.slug}/reservas`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.status === 409) { const e = new Error('ocupado'); e.code = 409; throw e; }
+    if (!r.ok) throw new Error(r.status); return r.json();
+  }
+};
+
+/* ================= PÁGINA ================= */
+const $ = id => document.getElementById(id);
+const money = n => '$' + Math.round(n).toLocaleString('es-AR');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DN = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const DL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MN = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+$('courtList').innerHTML = CLUB.recursos.map((r, i) => `<div><div class="num">${i + 1}</div><h3>${esc(r.detalle)}</h3><p>${COURT_INFO[i] || ''}</p></div>`).join('');
+{ const d = new Date(); const last = new Date(d.getFullYear(), d.getMonth() + 1, 0); while (last.getDay() !== 5) last.setDate(last.getDate() - 1); if (last < d) { last.setMonth(last.getMonth() + 2, 0); while (last.getDay() !== 5) last.setDate(last.getDate() - 1); } $('amerDate').textContent = `${last.getDate()} ${MN[last.getMonth()].toUpperCase()}`; }
+
+/* ---------- mini juego: vos contra la máquina ---------- */
+// La cancha usa coordenadas propias: u de 0 (izquierda) a 1 (derecha), v de 0 (fondo) a 1 (adelante).
+const ME_V = .95, CPU_V = .07, WIN = 5;
+const map = (u, v) => { const hw = 110 + v * 150; return [300 + (u - .5) * 2 * hw, 110 + v * 360]; };
+const refl = u => { const lo = .03, hi = .97, w = hi - lo; let x = ((u - lo) % (2 * w) + 2 * w) % (2 * w); return lo + (x > w ? 2 * w - x : x); };
+const g = { on: false, me: 0, cpu: 0, pu: .5, pt: .5, cu: .5, shot: null, rally: 0, pause: 0, keys: new Set(), last: 0 };
+function drawBall(u, v, z) {
+  const [x, y] = map(u, v), k = .55 + v * .55;
+  $('bBall').setAttribute('cx', x); $('bBall').setAttribute('cy', y - z * k); $('bBall').setAttribute('r', 9 * k + 2);
+  $('bShadow').setAttribute('cx', x); $('bShadow').setAttribute('cy', y); $('bShadow').setAttribute('rx', 8 * k + 1);
+}
+function drawPlayers() {
+  const [nx, ny] = map(g.pu, ME_V), [fx, fy] = map(g.cu, CPU_V);
+  $('pNear').setAttribute('transform', `translate(${nx - 22 * (1.0)} ${ny})`);
+  $('pFar').setAttribute('transform', `translate(${fx} ${fy})`);
+}
+function shoot(from, u0, aim) {
+  const toMe = from === 'cpu';
+  const dur = Math.max(.62, 1.15 - g.rally * .035);
+  g.shot = { u0, u1: aim, v0: toMe ? CPU_V : ME_V, v1: toMe ? ME_V : CPU_V, t: 0, dur, toMe, err: Math.random() < .2 ? (Math.random() < .5 ? -.16 : .16) : 0 };
+}
+function ballPos() {
+  const s = g.shot, t = Math.min(s.t, 1), u = refl(s.u0 + (s.u1 - s.u0) * t), v = s.v0 + (s.v1 - s.v0) * t;
+  const z = t < .72 ? 70 * 4 * (t / .72) * (1 - t / .72) + 18 * (1 - t / .72) : (() => { const q = (t - .72) / .28; return 52 * q * (1.4 - q); })();
+  return [u, v, z];
+}
+function flash(txt) { const f = document.createElement('div'); f.className = 'flash'; f.textContent = txt; $('court').append(f); setTimeout(() => f.remove(), 1000); }
+function point(mine) {
+  mine ? g.me++ : g.cpu++;
+  $('sMe').textContent = g.me; $('sCpu').textContent = g.cpu;
+  g.shot = null; g.rally = 0;
+  if (g.me >= WIN || g.cpu >= WIN) return end(g.me >= WIN);
+  flash(mine ? '¡Punto tuyo!' : 'Punto de la máquina');
+  g.pause = 1.1;
+}
+function serve() { shoot('cpu', g.cu, .3 + Math.random() * .4); }
+function end(won) {
+  g.on = false; $('court').classList.remove('on');
+  $('msg').hidden = false;
+  $('msgT').innerHTML = won ? `<b>¡Ganaste ${g.me} a ${g.cpu}!</b>Ya estás para una cancha de verdad.` : `<b>Perdiste ${g.me} a ${g.cpu}</b>La revancha se juega en el club.`;
+  $('play').textContent = 'Jugar otra vez';
+  if (!$('goBook')) { const a = document.createElement('a'); a.id = 'goBook'; a.className = 'btn blue'; a.href = '#turno'; a.textContent = 'Sacar turno'; $('play').after(a); }
+}
+function tick(now) {
+  if (!g.on) return;
+  const dt = Math.min((now - g.last) / 1000, .05); g.last = now;
+  if (g.keys.has('ArrowLeft')) g.pt = Math.max(.02, g.pt - 1.6 * dt);
+  if (g.keys.has('ArrowRight')) g.pt = Math.min(.98, g.pt + 1.6 * dt);
+  g.pu += Math.sign(g.pt - g.pu) * Math.min(Math.abs(g.pt - g.pu), 2.4 * dt);
+  // la máquina va hacia donde va a llegar la pelota, con velocidad limitada
+  // reacciona recién cuando la pelota ya salió de tu paleta, y a veces lee mal el tiro
+  const goal = g.shot && !g.shot.toMe ? (g.shot.t > .22 ? refl(g.shot.u1) + g.shot.err : g.cu) : .5;
+  const cpuSpeed = Math.max(.3, .44 + Math.min(g.rally, 10) * .012 + (g.me - g.cpu) * .03);
+  g.cu += Math.sign(goal - g.cu) * Math.min(Math.abs(goal - g.cu), cpuSpeed * dt);
+  if (g.pause > 0) { g.pause -= dt; if (g.pause <= 0) serve(); }
+  else if (g.shot) {
+    g.shot.t += dt / g.shot.dur;
+    if (g.shot.t >= 1) {
+      const bu = refl(g.shot.u1);
+      if (g.shot.toMe) {
+        const off = bu - g.pu;
+        // pegarle con el borde de la paleta cruza la pelota hacia un costado
+        if (Math.abs(off) < .14) { g.rally++; shoot('me', bu, .5 - off * 4.6 + (Math.random() - .5) * .4); }
+        else point(false);
+      } else {
+        if (Math.abs(bu - g.cu) < .11) { g.rally++; const sharp = Math.random() < .3 + g.rally * .02; shoot('cpu', bu, sharp ? (g.pu > .5 ? -.05 : 1.05) : .15 + Math.random() * .7); }
+        else point(true);
+      }
+    }
+  }
+  if (g.shot) drawBall(...ballPos()); else drawBall(g.cu, CPU_V + .04, 26);
+  drawPlayers();
+  requestAnimationFrame(tick);
+}
+function startGame() {
+  Object.assign(g, { on: true, me: 0, cpu: 0, pu: .5, pt: .5, cu: .5, shot: null, rally: 0, pause: .6, last: performance.now() });
+  $('sMe').textContent = 0; $('sCpu').textContent = 0;
+  $('msg').hidden = true; $('court').classList.add('on');
+  requestAnimationFrame(tick);
+}
+const svgEl = $('court').querySelector('svg');
+svgEl.addEventListener('pointermove', e => {
+  if (!g.on) return;
+  const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svgEl.getScreenCTM().inverse());
+  const hw = 110 + ME_V * 150; g.pt = Math.max(.02, Math.min(.98, (pt.x + 22 - 300) / (2 * hw) + .5));
+});
+svgEl.addEventListener('pointerdown', e => { if (g.on) svgEl.dispatchEvent(new PointerEvent('pointermove', e)); });
+addEventListener('keydown', e => { if (g.on && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); g.keys.add(e.key); } });
+addEventListener('keyup', e => g.keys.delete(e.key));
+$('play').addEventListener('click', startGame);
+drawBall(.6, .9, 30); drawPlayers();
+
+/* ---------- booking ---------- */
+const days = [...Array(8)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
+const st = { day: 0, dur: 90, disp: null, t: null, court: null, fname: '', fphone: '', done: null };
+if (new Date().getHours() >= CLUB.cierra - 2) st.day = 1;
+const rec = id => CLUB.recursos.find(r => r.id === id) || { id, nombre: id, detalle: '' };
+const slot = () => st.disp?.turnos?.find(x => x.inicio === st.t);
+
+async function load() {
+  st.disp = null; draw();
+  try { st.disp = await api.disponibilidad(ymd(days[st.day]), CLUB.servicios[st.dur]); } catch { st.disp = { error: 1, turnos: [] }; }
+  draw();
+}
+function draw() {
+  $('days').innerHTML = days.map((d, i) => `<button type="button" data-i="${i}" aria-pressed="${i === st.day}"><small>${i ? DN[d.getDay()] : 'Hoy'}</small><b>${d.getDate()}</b></button>`).join('');
+  document.querySelectorAll('#dur button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === st.dur));
+  let h;
+  if (!st.disp) h = '<p>Buscando horarios…</p>';
+  else if (st.disp.error) h = '<p>No pudimos traer los horarios. Probá de nuevo.</p>';
+  else if (!st.disp.turnos.length) h = '<p>No quedan turnos ese día. Elegí otro.</p>';
+  else h = st.disp.turnos.map(x => { const n = x.recursos.length; return `<button type="button" data-t="${esc(x.inicio)}" aria-pressed="${x.inicio === st.t}"><b>${x.inicio.slice(11, 16)}</b><span>${n === 1 ? 'Queda 1 cancha' : n + ' canchas'}</span></button>`; }).join('');
+  $('slots').innerHTML = h;
+  const s = slot(), free = s ? s.recursos.map(r => r.id || r) : [];
+  if (st.court && !free.includes(st.court)) st.court = null;
+  if (!st.court && free.length) st.court = free[0];
+  $('cs').innerHTML = CLUB.recursos.map(r => `<button type="button" data-c="${esc(r.id)}" ${free.includes(r.id) ? '' : 'disabled'} aria-pressed="${r.id === st.court}">${esc(r.nombre)}<small>${esc(r.detalle)}</small></button>`).join('');
+  $('src').textContent = CLUB.api ? 'Horarios en vivo' : 'Modo demo: horarios simulados';
+  drawTicket();
+}
+function bars(seed) { let o = ''; for (let i = 0; i < 34; i++) o += `<i style="flex:${1 + Math.floor(rnd(seed + i) * 3)};opacity:${rnd(seed * 2 + i) > .25 ? 1 : 0}"></i>`; return `<div class="code" aria-hidden="true">${o}</div>`; }
+function drawTicket() {
+  const m = $('tkMain'), d = days[st.day], s = slot();
+  const price = s ? (s.recursos.find(r => (r.id || r) === st.court)?.precio || 0) : 0;
+  if (st.done) {
+    m.innerHTML = `<div class="stamp"><span class="kicker">Entrada confirmada · código ${esc(st.done.id)}</span><h3>${esc(st.done.court)}<br>${esc(st.done.when)}</h3>
+      <p id="okt"></p><p class="sample" style="margin-top:8px">${CLUB.api ? '' : 'Modo demo: no se guardó nada.'}</p>${bars(st.done.id.length * 7 + 3)}
+      <button class="btn" type="button" id="again" style="margin-top:14px">Sacar otro turno</button></div>`;
+    $('okt').textContent = st.done.msg; $('again').onclick = () => { st.done = null; st.t = null; load(); save(); };
+    $('tkStub').textContent = st.done.id; return;
+  }
+  $('tkStub').textContent = 'CHACRA PÁDEL';
+  m.innerHTML = `<span class="kicker">Tu entrada</span>
+    <h3>${st.court ? esc(rec(st.court).nombre) : 'Elegí cancha'}</h3>
+    <dl><div><dt>Día</dt><dd>${st.day ? DN[d.getDay()] : 'Hoy'} ${d.getDate()}</dd></div><div><dt>Hora</dt><dd>${st.t ? st.t.slice(11, 16) : '--:--'}</dd></div><div><dt>Juego</dt><dd>${st.dur} min</dd></div></dl>
+    <div class="price"><span>Seña ${money(price * CLUB.senaPorcentaje / 100)}</span><b>${price ? money(price) : '$ ---'}</b></div>
+    <form id="fm"><label>Nombre<input id="fname" autocomplete="given-name" required></label><label>WhatsApp<input id="fphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="298 455 5555" required></label>
+    <button class="btn" type="submit" id="send" ${st.t && st.court ? '' : 'disabled'}>Reservar y pagar la seña</button></form>`;
+  $('fname').value = st.fname; $('fphone').value = st.fphone;
+  $('fname').oninput = e => { st.fname = e.target.value; save(); };
+  $('fphone').oninput = e => { st.fphone = e.target.value; save(); };
+  $('fm').onsubmit = async e => {
+    e.preventDefault(); const b = $('send'); b.disabled = true; b.textContent = 'Reservando…';
+    const body = { servicios: [CLUB.servicios[st.dur]], recurso: st.court, inicio: st.t, cliente: { nombre: st.fname.trim(), telefono: st.fphone.replace(/\D/g, '') } };
+    try {
+      const res = await api.reservar(body, price);
+      if (res.pagoUrl) { location.href = res.pagoUrl; return; }
+      st.done = { id: String(res.id || '').toUpperCase(), court: rec(st.court).nombre, when: `${DL[d.getDay()]} ${d.getDate()}, ${st.t.slice(11, 16)} h`, msg: `${st.fname.trim()}, te mandamos el link de la seña (${money(res.sena ?? price * .3)}) por WhatsApp. Mostrá este código en el club.` };
+      st.fname = ''; st.fphone = ''; drawTicket(); save();
+    } catch (err) {
+      if (err.code === 409) { toast('Ese turno se acaba de ocupar. Elegí otro.'); st.t = null; load(); }
+      else { toast('No se pudo reservar. Probá de nuevo.'); b.disabled = false; b.textContent = 'Reservar y pagar la seña'; }
+    }
+  };
+}
+$('days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.day = +b.dataset.i; st.t = null; st.done = null; load(); save(); });
+$('dur').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.dur = +b.dataset.d; st.t = null; load(); save(); });
+$('slots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.t = b.dataset.t; st.done = null; draw(); save(); });
+$('cs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; st.court = b.dataset.c; draw(); save(); });
+
+let tt;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2600); }
+function save() { window.claude?.hot?.snapshot?.(() => ({ day: st.day, dur: st.dur, t: st.t, court: st.court, fname: st.fname, fphone: st.fphone })); }
+async function start(d) {
+  if (d && typeof d.dur === 'number') Object.assign(st, d);
+  try { const n = await api.negocio(); if (n) { CLUB.nombre = n.nombre; CLUB.recursos = n.recursos; } } catch { }
+  load();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>
