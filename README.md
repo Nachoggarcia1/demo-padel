@@ -2,6 +2,8 @@
 
 Estética de cartel de torneo, con un partido jugable contra la máquina en la portada.
 
+**[Probala online](https://nachoggarcia1.github.io/demo-padel/)**
+
 ![Captura de la página](captura.png)
 
 ## Qué tiene
@@ -12,7 +14,7 @@ Estética de cartel de torneo, con un partido jugable contra la máquina en la p
 
 ## Cómo verla
 
-Descargá el repositorio y abrí `index.html` en el navegador. No hay que instalar nada.
+Entrá a [nachoggarcia1.github.io/demo-padel/](https://nachoggarcia1.github.io/demo-padel/), o descargá el repositorio y abrí `index.html` en el navegador. No hay que instalar nada.
 
 ## Reservas
 
