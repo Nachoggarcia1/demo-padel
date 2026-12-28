@@ -18,7 +18,9 @@ Entrá a [nachoggarcia1.github.io/demo-padel/](https://nachoggarcia1.github.io/d
 
 ## Reservas
 
-Es una demo: el negocio, los precios y los horarios son inventados, y las reservas se simulan. La página está preparada para conectarse a una API de turnos: se completan `slug` y `api` en el objeto `CLUB`, al principio del script.
+Es una demo: el negocio y los precios son inventados. Los turnos se leen y se guardan de verdad en [TurnoYA](https://reservaya-3wy8.onrender.com), con nombre, WhatsApp y un PIN de 4 números; las reservas de prueba se borran de la agenda al día siguiente. Si TurnoYA no responde, la página sigue funcionando con turnos simulados.
+
+Para usarla con otro negocio alcanza con cambiar `slug` en el objeto `CLUB`, al principio del script. Las canchas, los precios y la seña se cargan desde el panel de TurnoYA.
 
 ## Tecnología
 
