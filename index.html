@@ -262,7 +262,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
       <div class="price"><small>Turno 60 minutos</small><span class="v">$21.000</span><small>Para pelotear o entrenar</small></div>
       <div class="price"><small>Clase grupal</small><span class="v">$9.000</span><small>Por persona, hasta 4, paletas incluidas</small></div>
     </div>
-    <p class="sample" style="margin-top:14px">Seña online al reservar, el resto en el club. Precios de muestra.</p>
+    <p class="sample" style="margin-top:14px">Seña por transferencia al reservar, el resto en el club. Precios de muestra.</p>
   </div>
 </section>
 
@@ -309,10 +309,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 {
 /* ================= CONFIG DEL LOCAL ================= */
 const CLUB = {
-  slug: 'chacra-padel',
+  slug: 'demo-padel',
   nombre: 'Chacra Pádel',
   // URL de la API pública de la plataforma. Vacío = modo demo con turnos simulados.
-  api: '',
+  api: 'https://reservaya-3wy8.onrender.com/api/public',
   abre: 8, cierra: 24,
   senaPorcentaje: 30,
   servicios: { 60: 't60', 90: 't90' },
@@ -350,7 +350,7 @@ const demo = {
   reservar(b, precio) { return new Promise(r => setTimeout(() => r({ id: 'CP' + Math.floor(1000 + Math.random() * 9000), estado: 'pendiente_sena', total: precio, sena: Math.round(precio * CLUB.senaPorcentaje / 100), pagoUrl: null }), 650)); }
 };
 const api = {
-  async negocio() { if (!CLUB.api) return null; const r = await fetch(`${CLUB.api}/negocios/${CLUB.slug}`); if (!r.ok) throw new Error(r.status); return r.json(); },
+  async negocio() { if (!CLUB.api) return null; const r = await fetch(`${CLUB.api}/negocios/${CLUB.slug}`, { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error(r.status); return r.json(); },
   async disponibilidad(fecha, servicio) {
     if (!CLUB.api) return demo.disponibilidad(fecha, servicio);
     const r = await fetch(`${CLUB.api}/negocios/${CLUB.slug}/disponibilidad?${new URLSearchParams({ fecha, servicios: servicio })}`); if (!r.ok) throw new Error(r.status); return r.json();
@@ -358,8 +358,8 @@ const api = {
   async reservar(body, precio) {
     if (!CLUB.api) return demo.reservar(body, precio);
     const r = await fetch(`${CLUB.api}/negocios/${CLUB.slug}/reservas`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (r.status === 409) { const e = new Error('ocupado'); e.code = 409; throw e; }
-    if (!r.ok) throw new Error(r.status); return r.json();
+    if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).error || 'No se pudo reservar. Probá de nuevo.'); e.code = r.status; throw e; }
+    return r.json();
   }
 };
 
@@ -367,6 +367,11 @@ const api = {
 const $ = id => document.getElementById(id);
 const money = n => '$' + Math.round(n).toLocaleString('es-AR');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Qué tiene que hacer el cliente después de reservar.
+const pasos = (res, sena) => !CLUB.api ? `Seña: ${money(sena)}.`
+  : res.estado === 'pendiente_sena' ? `Te guardamos el horario hasta las ${new Date(res.senaVence).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' })}. En un club real, transferís la seña de ${money(sena)} al alias que aparece acá y avisás. Como es una demo, no transfieras nada.`
+  : 'Tu turno quedó confirmado.';
+const misTurnos = () => CLUB.api ? `<p><a href="${new URL('/' + CLUB.slug, CLUB.api).href}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Ver o cancelar mi turno</a> con tu WhatsApp y tu PIN.</p>` : '';
 const DN = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const DL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MN = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -500,8 +505,8 @@ function drawTicket() {
   const m = $('tkMain'), d = days[st.day], s = slot();
   const price = s ? (s.recursos.find(r => (r.id || r) === st.court)?.precio || 0) : 0;
   if (st.done) {
-    m.innerHTML = `<div class="stamp"><span class="kicker">Entrada confirmada · código ${esc(st.done.id)}</span><h3>${esc(st.done.court)}<br>${esc(st.done.when)}</h3>
-      <p id="okt"></p><p class="sample" style="margin-top:8px">${CLUB.api ? '' : 'Modo demo: no se guardó nada.'}</p>${bars(st.done.id.length * 7 + 3)}
+    m.innerHTML = `<div class="stamp"><span class="kicker">Turno reservado · código ${esc(st.done.id)}</span><h3>${esc(st.done.court)}<br>${esc(st.done.when)}</h3>
+      <p id="okt"></p><p class="sample" style="margin-top:8px">${CLUB.api ? '' : 'Modo demo: no se guardó nada.'}</p>${misTurnos()}${bars(st.done.id.length * 7 + 3)}
       <button class="btn" type="button" id="again" style="margin-top:14px">Sacar otro turno</button></div>`;
     $('okt').textContent = st.done.msg; $('again').onclick = () => { st.done = null; st.t = null; load(); save(); };
     $('tkStub').textContent = st.done.id; return;
@@ -511,22 +516,22 @@ function drawTicket() {
     <h3>${st.court ? esc(rec(st.court).nombre) : 'Elegí cancha'}</h3>
     <dl><div><dt>Día</dt><dd>${st.day ? DN[d.getDay()] : 'Hoy'} ${d.getDate()}</dd></div><div><dt>Hora</dt><dd>${st.t ? st.t.slice(11, 16) : '--:--'}</dd></div><div><dt>Juego</dt><dd>${st.dur} min</dd></div></dl>
     <div class="price"><span>Seña ${money(price * CLUB.senaPorcentaje / 100)}</span><b>${price ? money(price) : '$ ---'}</b></div>
-    <form id="fm"><label>Nombre<input id="fname" autocomplete="given-name" required></label><label>WhatsApp<input id="fphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="298 455 5555" required></label>
-    <button class="btn" type="submit" id="send" ${st.t && st.court ? '' : 'disabled'}>Reservar y pagar la seña</button></form>`;
+    <form id="fm"><label>Nombre<input id="fname" autocomplete="given-name" required></label><label>WhatsApp<input id="fphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="298 455 5555" required></label><label>PIN de 4 números<input id="fpin" type="text" inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off" title="4 números" required></label>
+    <button class="btn" type="submit" id="send" ${st.t && st.court ? '' : 'disabled'}>Reservar turno</button></form>`;
   $('fname').value = st.fname; $('fphone').value = st.fphone;
   $('fname').oninput = e => { st.fname = e.target.value; save(); };
   $('fphone').oninput = e => { st.fphone = e.target.value; save(); };
   $('fm').onsubmit = async e => {
     e.preventDefault(); const b = $('send'); b.disabled = true; b.textContent = 'Reservando…';
-    const body = { servicios: [CLUB.servicios[st.dur]], recurso: st.court, inicio: st.t, cliente: { nombre: st.fname.trim(), telefono: st.fphone.replace(/\D/g, '') } };
+    const body = { servicios: [CLUB.servicios[st.dur]], recurso: st.court, inicio: st.t, cliente: { nombre: st.fname.trim(), telefono: st.fphone.replace(/\D/g, ''), pin: $('fpin').value }, precioEsperado: price };
     try {
       const res = await api.reservar(body, price);
       if (res.pagoUrl) { location.href = res.pagoUrl; return; }
-      st.done = { id: String(res.id || '').toUpperCase(), court: rec(st.court).nombre, when: `${DL[d.getDay()]} ${d.getDate()}, ${st.t.slice(11, 16)} h`, msg: `${st.fname.trim()}, te mandamos el link de la seña (${money(res.sena ?? price * .3)}) por WhatsApp. Mostrá este código en el club.` };
+      st.done = { id: String(res.id || '').toUpperCase(), court: rec(st.court).nombre, when: `${DL[d.getDay()]} ${d.getDate()}, ${st.t.slice(11, 16)} h`, msg: `¡Listo, ${st.fname.trim()}! ${pasos(res, res.sena ?? price * .3)}` };
       st.fname = ''; st.fphone = ''; drawTicket(); save();
     } catch (err) {
-      if (err.code === 409) { toast('Ese turno se acaba de ocupar. Elegí otro.'); st.t = null; load(); }
-      else { toast('No se pudo reservar. Probá de nuevo.'); b.disabled = false; b.textContent = 'Reservar y pagar la seña'; }
+      if (err.code === 409) { toast(err.message || 'Ese turno se acaba de ocupar. Elegí otro.'); st.t = null; load(); }
+      else { toast(err.code ? err.message : 'No se pudo reservar. Probá de nuevo.'); b.disabled = false; b.textContent = 'Reservar turno'; }
     }
   };
 }
@@ -538,10 +543,18 @@ $('cs').addEventListener('click', e => { const b = e.target.closest('button'); i
 let tt;
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2600); }
 function save() { window.claude?.hot?.snapshot?.(() => ({ day: st.day, dur: st.dur, t: st.t, court: st.court, fname: st.fname, fphone: st.fphone })); }
+// Trae canchas, servicios y seña de TurnoYA. Si no responde (por ejemplo, el servidor está despertando), la página sigue con turnos simulados.
+async function conectar() {
+  try {
+    const n = await api.negocio(); if (!n) return;
+    const id = m => { const s = n.servicios.find(x => x.minutos === m); if (!s) throw new Error('falta el turno de ' + m); return s.id; };
+    CLUB.servicios = { 60: id(60), 90: id(90) };
+    CLUB.nombre = n.nombre; CLUB.recursos = n.recursos; CLUB.senaPorcentaje = n.senaPorcentaje;
+  } catch { CLUB.api = ''; }
+}
 async function start(d) {
   if (d && typeof d.dur === 'number') Object.assign(st, d);
-  try { const n = await api.negocio(); if (n) { CLUB.nombre = n.nombre; CLUB.recursos = n.recursos; } } catch { }
-  load();
+  draw(); await conectar(); load();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
 }
